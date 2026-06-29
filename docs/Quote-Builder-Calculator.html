@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quote Builder — Mobile Auto Maintenance & Light Repair</title>
+<style>
+  :root {
+    --navy: #1f3a52;
+    --navy-deep: #142634;
+    --accent: #b5651d;
+    --accent-light: #d98a3d;
+    --paper: #f4f0e8;
+    --paper-line: #d8cfbe;
+    --ink: #2a2723;
+    --ink-soft: #5c574e;
+    --good: #3c6e47;
+    --warn: #a13b2b;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Courier New', ui-monospace, 'SF Mono', monospace;
+    line-height: 1.45;
+    background-image:
+      repeating-linear-gradient(transparent, transparent 27px, var(--paper-line) 27px, var(--paper-line) 28px);
+  }
+
+  .sheet {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 24px 18px 80px;
+  }
+
+  header.masthead {
+    border-bottom: 3px solid var(--navy);
+    padding-bottom: 14px;
+    margin-bottom: 20px;
+  }
+
+  header.masthead .tag {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  header.masthead h1 {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 26px;
+    margin: 4px 0 2px;
+    color: var(--navy-deep);
+    letter-spacing: -0.01em;
+  }
+
+  header.masthead .sub {
+    font-size: 13px;
+    color: var(--ink-soft);
+  }
+
+  section.panel {
+    background: #fffdf8;
+    border: 1px solid var(--paper-line);
+    border-left: 4px solid var(--navy);
+    padding: 16px 16px 18px;
+    margin-bottom: 16px;
+    border-radius: 2px;
+  }
+
+  section.panel.total {
+    border-left-color: var(--accent);
+  }
+
+  h2.panel-title {
+    font-family: Georgia, serif;
+    font-size: 15px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--navy-deep);
+    margin: 0 0 12px;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  h2.panel-title .num {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .field-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+    align-items: flex-end;
+  }
+
+  .field {
+    flex: 1;
+    min-width: 130px;
+  }
+
+  label {
+    display: block;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ink-soft);
+    margin-bottom: 4px;
+  }
+
+  input[type="number"], input[type="text"], select {
+    width: 100%;
+    padding: 9px 10px;
+    border: 1px solid var(--paper-line);
+    border-radius: 2px;
+    background: #fff;
+    font-family: inherit;
+    font-size: 15px;
+    color: var(--ink);
+  }
+
+  input:focus, select:focus {
+    outline: 2px solid var(--accent-light);
+    outline-offset: 1px;
+  }
+
+  .pill-group {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .pill {
+    flex: 1;
+    min-width: 90px;
+    text-align: center;
+    padding: 9px 6px;
+    border: 1px solid var(--paper-line);
+    border-radius: 2px;
+    background: #fff;
+    font-size: 12.5px;
+    cursor: pointer;
+    user-select: none;
+    color: var(--ink-soft);
+  }
+
+  .pill.active {
+    background: var(--navy);
+    color: #fff;
+    border-color: var(--navy);
+    font-weight: 700;
+  }
+
+  .result-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 6px 0;
+    border-bottom: 1px dashed var(--paper-line);
+    font-size: 14px;
+  }
+
+  .result-line:last-of-type { border-bottom: none; }
+
+  .result-line .label { color: var(--ink-soft); }
+  .result-line .value { font-weight: 700; color: var(--navy-deep); }
+  .result-line .value.accent { color: var(--accent); }
+
+  .big-number {
+    font-family: Georgia, serif;
+    font-size: 34px;
+    font-weight: 700;
+    color: var(--navy-deep);
+    margin: 6px 0 2px;
+  }
+
+  .big-number .cents { font-size: 20px; color: var(--ink-soft); }
+
+  .range-note {
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin-top: 2px;
+  }
+
+  .stamp {
+    display: inline-block;
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 2px 8px;
+    border: 1.5px solid var(--good);
+    color: var(--good);
+    border-radius: 3px;
+    transform: rotate(-2deg);
+    margin-top: 8px;
+  }
+
+  .checkbox-line {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin-top: 10px;
+    cursor: pointer;
+  }
+
+  .checkbox-line input { margin-top: 3px; width: auto; }
+
+  .note {
+    font-size: 12px;
+    color: var(--ink-soft);
+    border-top: 1px dashed var(--paper-line);
+    padding-top: 8px;
+    margin-top: 10px;
+  }
+
+  .reset-link {
+    display: block;
+    text-align: center;
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin-top: 18px;
+    text-decoration: underline;
+    cursor: pointer;
+    background: none;
+    border: none;
+    width: 100%;
+    font-family: inherit;
+  }
+
+  .quote-line-item {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13.5px;
+    padding: 4px 0;
+  }
+
+  .quote-line-item.subtotal {
+    border-top: 1px solid var(--paper-line);
+    margin-top: 6px;
+    padding-top: 8px;
+    font-weight: 700;
+  }
+
+  footer.signoff {
+    text-align: center;
+    font-size: 11px;
+    color: var(--ink-soft);
+    margin-top: 24px;
+    letter-spacing: 0.04em;
+  }
+
+  @media (max-width: 420px) {
+    .big-number { font-size: 28px; }
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <header class="masthead">
+    <div class="tag">Internal Use — Not For Customers</div>
+    <h1>Quote Builder</h1>
+    <div class="sub">Parts markup, labor, and trip fees in one place — built to pull up on a phone while standing in a driveway.</div>
+  </header>
+
+  <!-- PANEL 1: PARTS MARKUP -->
+  <section class="panel">
+    <h2 class="panel-title"><span class="num">1.</span> Parts Markup</h2>
+
+    <div class="field-row">
+      <div class="field">
+        <label for="partCost">Part cost ($)</label>
+        <input type="number" id="partCost" inputmode="decimal" min="0" step="0.01" value="0" />
+      </div>
+      <div class="field">
+        <label for="markupRate">Markup</label>
+        <select id="markupRate">
+          <option value="0.35">35% — easy/common part</option>
+          <option value="0.40" selected>40% — standard</option>
+          <option value="0.45">45% — harder to source</option>
+          <option value="0.50">50% — rare / rush</option>
+          <option value="flat">Flat $25 handling fee instead</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="result-line">
+      <span class="label">Customer price (per part)</span>
+      <span class="value accent" id="partCustomerPrice">$0.00</span>
+    </div>
+    <div class="result-line">
+      <span class="label">Your margin (per part)</span>
+      <span class="value" id="partMargin">$0.00</span>
+    </div>
+
+    <label class="checkbox-line">
+      <input type="checkbox" id="includeAllData" />
+      Add $16 vehicle spec lookup fee (AllData DIY, 1 month, this vehicle)
+    </label>
+
+    <div class="note">Rule of thumb: 20–25% for parts you'd grab off a shelf at AutoZone/O'Reilly. 30–35% for special-order or dealer-only parts that took real time to track down. Rotors are always new — never resurfaced — so price them like any other part, not a discount item.</div>
+  </section>
+
+  <!-- PANEL 2: LABOR & TRIP -->
+  <section class="panel">
+    <h2 class="panel-title"><span class="num">2.</span> Labor & Trip</h2>
+
+    <div class="field">
+      <label>Customer supplying their own parts for this job?</label>
+      <div class="pill-group">
+        <div class="pill active" data-group="suppliedParts" data-value="no">No — we source</div>
+        <div class="pill" data-group="suppliedParts" data-value="yes">Yes — they supply</div>
+      </div>
+    </div>
+
+    <div class="field-row" style="margin-top:10px;">
+      <div class="field">
+        <label for="laborHours">Estimated labor hours</label>
+        <input type="number" id="laborHours" inputmode="decimal" min="0" step="0.25" value="1" />
+      </div>
+      <div class="field">
+        <label for="laborRate">Hourly rate ($)</label>
+        <input type="number" id="laborRate" inputmode="decimal" min="0" step="1" value="95" />
+      </div>
+    </div>
+    <div class="range-note" id="rateHint">Standard range: $85–$105/hr</div>
+
+    <div class="field" style="margin-top:10px;">
+      <label>Travel zone</label>
+      <div class="pill-group">
+        <div class="pill active" data-group="zone" data-value="1">Zone 1 — Searcy</div>
+        <div class="pill" data-group="zone" data-value="2">Zone 2 — Near Towns</div>
+        <div class="pill" data-group="zone" data-value="3">Zone 3 — Extended</div>
+      </div>
+    </div>
+
+    <div class="result-line">
+      <span class="label">Trip / travel fee</span>
+      <span class="value" id="tripFee">$45.00</span>
+    </div>
+    <div class="result-line">
+      <span class="label">Labor total</span>
+      <span class="value" id="laborTotal">$0.00</span>
+    </div>
+
+    <div class="field-row" style="margin-top:10px;">
+      <div class="field">
+        <label>Add rust/seized upcharge?</label>
+        <select id="rustUpcharge">
+          <option value="0">No</option>
+          <option value="20">+$20 — minor</option>
+          <option value="45">+$45 — moderate</option>
+          <option value="75">+$75 — heavy</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>European vehicle?</label>
+        <select id="euroUpcharge">
+          <option value="0">No</option>
+          <option value="0.15">+15% to labor</option>
+          <option value="0.25">+25% to labor</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="note" id="alignmentWarning" style="display:none; color: var(--warn); font-weight:700;">
+      ⚠ Strut / control arm / tie rod job — remind the customer an alignment is required afterward and isn't included.
+    </div>
+    <label class="checkbox-line">
+      <input type="checkbox" id="isAlignmentJob" />
+      This job is a strut, control arm, or tie rod replacement
+    </label>
+  </section>
+
+  <!-- PANEL 3: PARTS LIST FOR THIS JOB -->
+  <section class="panel">
+    <h2 class="panel-title"><span class="num">3.</span> Parts For This Job</h2>
+    <div class="note" style="margin-top:0; padding-top:0; border-top:none;">Add each part's cost below — markup from Panel 1 is applied automatically. Leave at $0 if there are no parts (code scan, inspection, etc).</div>
+    <div id="partsList"></div>
+    <button type="button" id="addPartBtn" style="margin-top:8px; padding:8px 14px; border:1px solid var(--navy); background:#fff; color:var(--navy); border-radius:2px; font-family:inherit; font-size:12.5px; cursor:pointer;">+ Add another part</button>
+  </section>
+
+  <!-- PANEL 4: SHOP FEE, DISPOSAL, TAX -->
+  <section class="panel">
+    <h2 class="panel-title"><span class="num">4.</span> Shop Fee, Disposal & Tax</h2>
+
+    <div class="field-row">
+      <div class="field">
+        <label for="shopFeePct">Shop/tool fee (%)</label>
+        <input type="number" id="shopFeePct" inputmode="decimal" min="0" max="20" step="0.5" value="6" />
+      </div>
+      <div class="field">
+        <label for="disposalFee">Disposal fee ($)</label>
+        <input type="number" id="disposalFee" inputmode="decimal" min="0" step="1" value="0" />
+      </div>
+    </div>
+    <div class="range-note">Shop fee applies to labor + parts. Suggested range: 5–8%. Disposal: $5–$10 typical for oil/brake jobs, $0 if nothing's being disposed of.</div>
+
+    <div class="field-row" style="margin-top:10px;">
+      <div class="field">
+        <label for="taxRate">Sales tax rate (%)</label>
+        <input type="number" id="taxRate" inputmode="decimal" min="0" step="0.1" value="9.2" />
+      </div>
+    </div>
+    <div class="range-note">Arkansas state rate is 6.5%, plus a local city/county rate on top — 9.2% is a statewide-average placeholder. Confirm the exact combined rate for the customer's city before finalizing. Arkansas taxes labor and parts together on vehicle repair, not just parts.</div>
+  </section>
+
+  <!-- PANEL 5: TOTAL -->
+  <section class="panel total">
+    <h2 class="panel-title"><span class="num">5.</span> Total Quote</h2>
+
+    <div class="quote-line-item"><span>Trip fee</span><span id="qTrip">$0.00</span></div>
+    <div class="quote-line-item"><span>Labor</span><span id="qLabor">$0.00</span></div>
+    <div class="quote-line-item"><span>Parts (with markup)</span><span id="qParts">$0.00</span></div>
+    <div class="quote-line-item"><span>Upcharges (rust/seized, European)</span><span id="qUpcharges">$0.00</span></div>
+    <div class="quote-line-item"><span>AllData lookup fee</span><span id="qAllData">$0.00</span></div>
+    <div class="quote-line-item"><span>Shop/tool fee</span><span id="qShopFee">$0.00</span></div>
+    <div class="quote-line-item"><span>Disposal fee</span><span id="qDisposal">$0.00</span></div>
+    <div class="quote-line-item subtotal"><span>Subtotal (before tax)</span><span id="qSubtotal">$0.00</span></div>
+    <div class="quote-line-item"><span>Sales tax</span><span id="qTax">$0.00</span></div>
+    <div class="quote-line-item subtotal"><span>Total to quote customer</span><span id="qTotal">$0.00</span></div>
+
+    <div class="big-number" id="bigTotal">$0<span class="cents">.00</span></div>
+    <div class="stamp" id="minimumStamp" style="display:none;">Below minimum — bumped up</div>
+
+    <div class="note">This is a starting number, not gospel. Round to something clean, sanity-check it against the vehicle in front of you, and adjust before you say it out loud.</div>
+  </section>
+
+  <button class="reset-link" id="resetBtn">Reset everything</button>
+
+  <footer class="signoff">Mobile Auto Maintenance & Light Repair — Searcy, AR — internal tool, not customer-facing</footer>
+</div>
+
+<script>
+(function() {
+  const state = {
+    suppliedParts: 'no',
+    zone: '1',
+    parts: [{ cost: 0 }],
+  };
+
+  const ZONE_TRIP_FEE = { '1': 45, '2': 80, '3': 140 };
+  const ZONE_MIN = { '1': 75, '2': 125, '3': 200 };
+  const RATE_HINTS = {
+    no: 'Standard range: $85–$105/hr',
+    yes: 'Customer-supplied parts range: $105–$130/hr (you lose the parts margin, so the rate makes up for it)'
+  };
+
+  function fmt(n) {
+    return '$' + n.toFixed(2);
+  }
+
+  function getPartUnitPrice(cost) {
+    const markupSel = document.getElementById('markupRate').value;
+    if (markupSel === 'flat') {
+      return cost + 25;
+    }
+    const rate = parseFloat(markupSel);
+    return cost * (1 + rate);
+  }
+
+  function renderPartsList() {
+    const container = document.getElementById('partsList');
+    container.innerHTML = '';
+    state.parts.forEach((part, idx) => {
+      const row = document.createElement('div');
+      row.className = 'field-row';
+      row.style.marginBottom = '8px';
+
+      const field = document.createElement('div');
+      field.className = 'field';
+      const label = document.createElement('label');
+      label.textContent = 'Part ' + (idx + 1) + ' cost ($)';
+      const input = document.createElement('input');
+      input.type = 'number';
+      input.inputMode = 'decimal';
+      input.min = '0';
+      input.step = '0.01';
+      input.value = part.cost;
+      input.addEventListener('input', (e) => {
+        state.parts[idx].cost = parseFloat(e.target.value) || 0;
+        recalc();
+      });
+      field.appendChild(label);
+      field.appendChild(input);
+      row.appendChild(field);
+
+      if (state.parts.length > 1) {
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.textContent = '✕';
+        removeBtn.style = 'align-self:flex-end; padding:9px 12px; border:1px solid var(--paper-line); background:#fff; border-radius:2px; cursor:pointer; color:var(--warn); font-family:inherit;';
+        removeBtn.addEventListener('click', () => {
+          state.parts.splice(idx, 1);
+          renderPartsList();
+          recalc();
+        });
+        row.appendChild(removeBtn);
+      }
+      container.appendChild(row);
+    });
+  }
+
+  function recalc() {
+    // Panel 1: single-part preview (uses first part field, or the value typed directly)
+    const previewCost = parseFloat(document.getElementById('partCost').value) || 0;
+    const previewPrice = getPartUnitPrice(previewCost);
+    document.getElementById('partCustomerPrice').textContent = fmt(previewPrice);
+    document.getElementById('partMargin').textContent = fmt(previewPrice - previewCost);
+
+    // Panel 2: labor + trip
+    const hours = parseFloat(document.getElementById('laborHours').value) || 0;
+    let rate = parseFloat(document.getElementById('laborRate').value) || 0;
+    document.getElementById('rateHint').textContent = RATE_HINTS[state.suppliedParts];
+
+    const euroMult = parseFloat(document.getElementById('euroUpcharge').value) || 0;
+    let laborTotal = hours * rate;
+    laborTotal += laborTotal * euroMult;
+
+    const tripFee = ZONE_TRIP_FEE[state.zone];
+    document.getElementById('tripFee').textContent = fmt(tripFee);
+    document.getElementById('laborTotal').textContent = fmt(laborTotal);
+
+    const rustAdd = parseFloat(document.getElementById('rustUpcharge').value) || 0;
+
+    document.getElementById('alignmentWarning').style.display =
+      document.getElementById('isAlignmentJob').checked ? 'block' : 'none';
+
+    // Panel 3: parts total (using the actual parts list, markup applied per part)
+    let partsTotal = 0;
+    let partsCostTotal = 0;
+    state.parts.forEach(p => {
+      partsCostTotal += p.cost;
+      partsTotal += getPartUnitPrice(p.cost);
+    });
+
+    const allDataFee = document.getElementById('includeAllData').checked ? 16 : 0;
+    const upcharges = rustAdd; // euro upcharge already folded into laborTotal
+
+    let preFeeSubtotal = tripFee + laborTotal + partsTotal + upcharges + allDataFee;
+
+    const minimum = ZONE_MIN[state.zone];
+    let bumped = false;
+    if (preFeeSubtotal < minimum) {
+      preFeeSubtotal = minimum;
+      bumped = true;
+    }
+
+    // Shop/tool fee applies to labor + parts only, not the trip fee or AllData passthrough
+    const shopFeePct = (parseFloat(document.getElementById('shopFeePct').value) || 0) / 100;
+    const shopFee = (laborTotal + partsTotal) * shopFeePct;
+
+    const disposalFee = parseFloat(document.getElementById('disposalFee').value) || 0;
+
+    const subtotal = preFeeSubtotal + shopFee + disposalFee;
+
+    const taxRate = (parseFloat(document.getElementById('taxRate').value) || 0) / 100;
+    const tax = subtotal * taxRate;
+
+    const total = subtotal + tax;
+
+    document.getElementById('qTrip').textContent = fmt(tripFee);
+    document.getElementById('qLabor').textContent = fmt(laborTotal);
+    document.getElementById('qParts').textContent = fmt(partsTotal);
+    document.getElementById('qUpcharges').textContent = fmt(upcharges);
+    document.getElementById('qAllData').textContent = fmt(allDataFee);
+    document.getElementById('qShopFee').textContent = fmt(shopFee);
+    document.getElementById('qDisposal').textContent = fmt(disposalFee);
+    document.getElementById('qSubtotal').textContent = fmt(subtotal);
+    document.getElementById('qTax').textContent = fmt(tax);
+    document.getElementById('qTotal').textContent = fmt(total);
+
+    const dollars = Math.floor(total);
+    const cents = Math.round((total - dollars) * 100);
+    document.getElementById('bigTotal').innerHTML = '$' + dollars + '<span class="cents">.' + String(cents).padStart(2, '0') + '</span>';
+    document.getElementById('minimumStamp').style.display = bumped ? 'inline-block' : 'none';
+  }
+
+  // Pill group handling
+  document.querySelectorAll('.pill').forEach(pill => {
+    pill.addEventListener('click', () => {
+      const group = pill.dataset.group;
+      document.querySelectorAll('.pill[data-group="' + group + '"]').forEach(p => p.classList.remove('active'));
+      pill.classList.add('active');
+      state[group] = pill.dataset.value;
+
+      if (group === 'suppliedParts') {
+        const rateInput = document.getElementById('laborRate');
+        const current = parseFloat(rateInput.value) || 0;
+        // Only auto-adjust if the rate still looks like a default, so we don't clobber a manual entry
+        if (pill.dataset.value === 'yes' && current <= 105) rateInput.value = 115;
+        if (pill.dataset.value === 'no' && current >= 105) rateInput.value = 95;
+      }
+
+      recalc();
+    });
+  });
+
+  document.getElementById('addPartBtn').addEventListener('click', () => {
+    state.parts.push({ cost: 0 });
+    renderPartsList();
+    recalc();
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    document.getElementById('partCost').value = 0;
+    document.getElementById('markupRate').value = '0.40';
+    document.getElementById('laborHours').value = 1;
+    document.getElementById('laborRate').value = 95;
+    document.getElementById('rustUpcharge').value = '0';
+    document.getElementById('euroUpcharge').value = '0';
+    document.getElementById('includeAllData').checked = false;
+    document.getElementById('isAlignmentJob').checked = false;
+    document.getElementById('shopFeePct').value = '6';
+    document.getElementById('disposalFee').value = '0';
+    document.getElementById('taxRate').value = '9.2';
+    state.suppliedParts = 'no';
+    state.zone = '1';
+    state.parts = [{ cost: 0 }];
+    document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+    document.querySelector('.pill[data-group="suppliedParts"][data-value="no"]').classList.add('active');
+    document.querySelector('.pill[data-group="zone"][data-value="1"]').classList.add('active');
+    renderPartsList();
+    recalc();
+  });
+
+  ['partCost', 'laborHours', 'laborRate', 'shopFeePct', 'disposalFee', 'taxRate'].forEach(id => {
+    document.getElementById(id).addEventListener('input', recalc);
+  });
+  ['markupRate', 'rustUpcharge', 'euroUpcharge'].forEach(id => {
+    document.getElementById(id).addEventListener('change', recalc);
+  });
+  document.getElementById('includeAllData').addEventListener('change', recalc);
+  document.getElementById('isAlignmentJob').addEventListener('change', recalc);
+
+  renderPartsList();
+  recalc();
+})();
+</script>
+</body>
+</html>

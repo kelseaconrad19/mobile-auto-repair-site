@@ -1,0 +1,74 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: 0 0% 100%;
+  --foreground: 207 30% 35%;
+  --card: 0 0% 100%;
+  --card-foreground: 209 54% 20%;
+  --primary: 209 54% 20%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 210 10% 93%;
+  --secondary-foreground: 209 54% 20%;
+  --muted: 210 10% 93%;
+  --muted-foreground: 207 30% 35%;
+  --accent: 28 80% 52%;
+  --accent-foreground: 0 0% 100%;
+  --destructive: 5 58% 42%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 210 10% 93%;
+  --input: 210 10% 93%;
+  --ring: 28 80% 52%;
+  --radius: 0.5rem;
+  --font-body: "Nunito Sans", ui-sans-serif;
+  --font-sans: var(--font-body), system-ui, sans-serif;
+  --font-heading: "Space Grotesk", ui-sans-serif;
+}
+
+* {
+  border-color: hsl(var(--border));
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 115%;
+}
+
+body {
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-heading), system-ui, sans-serif;
+  color: hsl(var(--primary));
+}
+
+::selection {
+  background: hsl(var(--accent) / 0.18);
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8;
+  }
+
+  .section-pad {
+    @apply py-14 sm:py-20;
+  }
+
+  .hero-bg {
+    background-image:
+      linear-gradient(rgba(23, 50, 77, 0.08), rgba(23, 50, 77, 0.08)),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.9) 47%, rgba(255, 255, 255, 0.82) 100%),
+      url("/images/driveway-service-hero.png");
+    background-position: center;
+    background-size: cover;
+  }
+}
